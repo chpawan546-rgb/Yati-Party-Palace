@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yati Party Palace - Parasi</title>
+<style>body{font-family:sans-serif;margin:0;background:#f5f0ff}header{background:#6a1b9a;color:#fff;padding:20px;text-align:center}h1{margin:0}.card{background:#fff;margin:12px;padding:16px;border-radius:12px;box-shadow:0 2px 8px #0002}input,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:8px}button{background:#6a1b9a;color:#fff;border:0;padding:12px;width:100%;border-radius:8px;font-size:16px}.tab{display:flex;gap:8px;padding:12px}.tab button{flex:1}.hidden{display:none}.green{color:green}.red{color:red}.orange{color:orange}</style></head>
+<body><header><h1>Yati Party Palace</h1><p>Parasi, Nawalparasi | Wedding | Birthday | Meeting | Pasni</p></header>
+<div class="tab"><button onclick="show('home')">Home</button><button onclick="show('book')">Book</button><button onclick="adminLogin()">Admin / Hisab</button></div>
+<div id="home" class="card"><h2>Our Halls</h2><div id="halls"></div></div>
+<div id="book" class="card hidden"><h2>New Booking</h2><input id="naam" placeholder="Customer Naam"><input id="phone" placeholder="Phone"><select id="hall"><option>Wedding Hall - Rs.15000</option><option>Birthday Party - Rs.8000</option><option>Meeting Hall - Rs.5000</option><option>Pasni - Rs.10000</option></select><input id="total" type="number" placeholder="Total Rs."><input id="advance" type="number" placeholder="Advance Rs."><input id="date" type="date"><button onclick="saveBooking()">Booking Save</button><p id="msg"></p></div>
+<div id="admin" class="card hidden"><h2>Admin - Hisab Kitab (PIN 1080)</h2><h3>Bookings - Sales</h3><div id="bookings"></div><h3>Kharcha</h3><input id="kitem" placeholder="Kharcha - Khana / Decoration / Staff"><input id="krs" type="number" placeholder="Rs."><button onclick="saveKharcha()">Kharcha Save</button><div id="kharchas"></div><h3>Report</h3><div id="report"></div></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import {getFirestore,collection,addDoc,getDocs,deleteDoc,doc} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyARp-d-USDYin3x6ykDFtiz49Qzpmjd2b8",authDomain:"yati-party-palace.firebaseapp.com",projectId:"yati-party-palace",storageBucket:"yati-party-palace.firebasestorage.app",messagingSenderId:"358481069527",appId:"1:358481069527:web:967fa755fc551a56683792"};
+const app=initializeApp(firebaseConfig); const db=getFirestore(app);
+window.show=(id)=>{['home','book','admin'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');load();};
+window.adminLogin=()=>{let p=prompt("Admin PIN:"); if(p=="1080"){show('admin')}else alert("Galat PIN!")};
+window.saveBooking=async()=>{let t=+document.getElementById('total').value||0,a=+document.getElementById('advance').value||0; await addDoc(collection(db,"bookings"),{naam:naam.value,phone:phone.value,hall:hall.value,total:t,advance:a,baki:t-a,date:date.value}); document.getElementById('msg').innerText="Booking Save Bho! Baki: Rs."+(t-a); load();};
+window.saveKharcha=async()=>{await addDoc(collection(db,"kharcha"),{item:kitem.value,rs:+krs.value||0}); load();};
+async function load(){
+ let halls=[["Wedding Hall","500 Jana","Rs. 15000"],["Birthday Party","200 Jana","Rs. 8000"],["Meeting Hall","100 Jana","Rs. 5000"],["Pasni / Bratabandha","300 Jana","Rs. 10000"]];
+ document.getElementById('halls').innerHTML=halls.map(h=>`<div class="card"><b>${h[0]}</b><br>${h[1]} | ${h[2]}</div>`).join('');
+ let bs=await getDocs(collection(db,"bookings")); let tb=0,ta=0,html="";
+ bs.forEach(d=>{let b=d.data();tb+=b.total;ta+=b.advance; html+=`<div class="card"><b>${b.naam}</b> - ${b.hall}<br>Total:${b.total} | Advance:${b.advance} | <b>Baki:${b.baki}</b> | ${b.phone} | ${b.date||''} <button onclick="delB('${d.id}')">Delete</button></div>`});
+ document.getElementById('bookings').innerHTML=html||"Kei chaina";
+ let ks=await getDocs(collection(db,"kharcha")); let tk=0,html2="";
+ ks.forEach(d=>{let k=d.data();tk+=k.rs; html2+=`<div>${k.item} - Rs.${k.rs} <button onclick="delK('${d.id}')">Delete</button></div>`});
+ document.getElementById('kharchas').innerHTML=html2;
+ document.getElementById('report').innerHTML=`<p>Total Booking: Rs.${tb}</p><p class="green">Advance Aayo: Rs.${ta}</p><p class="orange">Baki Uthna: Rs.${tb-ta}</p><p class="red">Total Kharcha: Rs.${tk}</p><h3>Profit: Rs.${ta-tk}</h3>`;
+}
+window.delB=async(id)=>{await deleteDoc(doc(db,"bookings",id));load()};
+window.delK=async(id)=>{await deleteDoc(doc(db,"kharcha",id));load()};
+load();
+</script></body></html>
