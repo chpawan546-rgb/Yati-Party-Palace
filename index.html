@@ -1,32 +1,60 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yati Party Palace - Parasi</title>
-<style>body{font-family:sans-serif;margin:0;background:#f5f0ff}header{background:#6a1b9a;color:#fff;padding:20px;text-align:center}h1{margin:0}.card{background:#fff;margin:12px;padding:16px;border-radius:12px;box-shadow:0 2px 8px #0002}input,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:8px}button{background:#6a1b9a;color:#fff;border:0;padding:12px;width:100%;border-radius:8px;font-size:16px}.tab{display:flex;gap:8px;padding:12px}.tab button{flex:1}.hidden{display:none}.green{color:green}.red{color:red}.orange{color:orange}</style></head>
-<body><header><h1>Yati Party Palace</h1><p>Parasi, Nawalparasi | Wedding | Birthday | Meeting | Pasni</p></header>
-<div class="tab"><button onclick="show('home')">Home</button><button onclick="show('book')">Book</button><button onclick="adminLogin()">Admin / Hisab</button></div>
-<div id="home" class="card"><h2>Our Halls</h2><div id="halls"></div></div>
-<div id="book" class="card hidden"><h2>New Booking</h2><input id="naam" placeholder="Customer Naam"><input id="phone" placeholder="Phone"><select id="hall"><option>Wedding Hall - Rs.15000</option><option>Birthday Party - Rs.8000</option><option>Meeting Hall - Rs.5000</option><option>Pasni - Rs.10000</option></select><input id="total" type="number" placeholder="Total Rs."><input id="advance" type="number" placeholder="Advance Rs."><input id="date" type="date"><button onclick="saveBooking()">Booking Save</button><p id="msg"></p></div>
-<div id="admin" class="card hidden"><h2>Admin - Hisab Kitab (PIN 1080)</h2><h3>Bookings - Sales</h3><div id="bookings"></div><h3>Kharcha</h3><input id="kitem" placeholder="Kharcha - Khana / Decoration / Staff"><input id="krs" type="number" placeholder="Rs."><button onclick="saveKharcha()">Kharcha Save</button><div id="kharchas"></div><h3>Report</h3><div id="report"></div></div>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yati Party Palace - FULL POS</title>
+<style>body{font-family:sans-serif;margin:0;background:#f5f0ff}header{background:#6a1b9a;color:#fff;padding:16px;text-align:center}h1{margin:0;font-size:22px}.top{display:flex;gap:6px;padding:10px;flex-wrap:wrap}.top button{flex:1;background:#6a1b9a;color:#fff;border:0;padding:10px;border-radius:8px}.card{background:#fff;margin:10px;padding:14px;border-radius:12px;box-shadow:0 2px 8px #0002}input,select{width:100%;padding:9px;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}button{cursor:pointer}.btn{background:#6a1b9a;color:#fff;border:0;padding:10px;width:100%;border-radius:8px}.small{padding:6px;font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.box{border:1px solid #ddd;padding:10px;border-radius:10px}.green{color:green}.red{color:red}.orange{color:orange}.hidden{display:none}.flex{display:flex;gap:6px}.flex>*{flex:1}</style></head>
+<body><header><h1>🏨 Yati Party Palace - POS</h1><p>Parasi | Room + Restaurant + Stock + Hisab</p></header>
+<div class="top"><button onclick="show('dash')">Dashboard</button><button onclick="show('room')">Room</button><button onclick="show('rest')">Restaurant</button><button onclick="show('stock')">Stock</button><button onclick="show('admin')">Admin</button></div>
+
+<div id="dash" class="card"><h2>Dashboard - Aaja</h2><div id="dashData"></div><h3>Party Booking</h3><input id="pnaam" placeholder="Customer Naam"><input id="pphone" placeholder="Phone"><select id="phall"><option>Wedding Hall - 15000</option><option>Birthday - 8000</option><option>Meeting - 5000</option><option>Pasni - 10000</option></select><input id="ptotal" type="number" placeholder="Total Rs"><input id="padv" type="number" placeholder="Advance Rs"><input id="pdate" type="date"><button class="btn" onclick="saveParty()">Party Booking Save</button><div id="partyList"></div></div>
+
+<div id="room" class="card hidden"><h2>Rooms - Check-in / Out</h2><div id="roomList" class="grid"></div><h3>New Room Add (Admin)</h3><input id="rname" placeholder="Room No - Jasto Room 11"><input id="rprice" type="number" placeholder="Price / Raat"><button class="btn" onclick="addRoom()">Room Add</button></div>
+
+<div id="rest" class="card hidden"><h2>Restaurant - Table Order</h2><select id="tableSel"><option>Table 1</option><option>Table 2</option><option>Table 3</option><option>Table 4</option><option>Table 5</option><option>Table 6</option><option>Table 7</option><option>Table 8</option><option>Table 9</option><option>Table 10</option></select><div id="menuList"></div><h3>Table Bill</h3><div id="orderList"></div><input id="disc" type="number" placeholder="Discount Rs"><button class="btn" onclick="billTable()">Bill Banau + Print</button><div id="billOut"></div></div>
+
+<div id="stock" class="card hidden"><h2>Stock</h2><div id="stockList"></div><input id="sname" placeholder="Stock Item - Beer / Rice / Masu / Gas"><input id="sqty" type="number" placeholder="Qty"><input id="sprice" type="number" placeholder="Price"><button class="btn" onclick="addStock()">Stock Add</button></div>
+
+<div id="admin" class="card hidden"><h2>Admin - PIN 1080</h2><div id="adminBox"><input id="pin" type="password" placeholder="PIN"><button class="btn" onclick="unlock()">Unlock</button></div><div id="adminContent" class="hidden">
+<h3>Menu Edit</h3><input id="mname" placeholder="Menu - Momo / Chowmein"><input id="mprice" type="number" placeholder="Price"><button class="btn" onclick="addMenu()">Menu Add</button><div id="menuAdmin"></div>
+<h3>Kharcha</h3><input id="kitem" placeholder="Kharcha - Sabji / Gas / Talab"><input id="krs" type="number" placeholder="Rs"><button class="btn" onclick="saveKharcha()">Kharcha Save</button><div id="kharchaList"></div>
+<h3>Staff</h3><input id="stname" placeholder="Staff Naam"><input id="stsal" type="number" placeholder="Talab"><button class="btn" onclick="addStaff()">Staff Add</button><div id="staffList"></div>
+<h3>Full Report</h3><div id="report"></div>
+<h3>All Orders / Bookings</h3><div id="allData"></div>
+</div></div>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-import {getFirestore,collection,addDoc,getDocs,deleteDoc,doc} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+import {getFirestore,collection,addDoc,getDocs,deleteDoc,doc,updateDoc} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyARp-d-USDYin3x6ykDFtiz49Qzpmjd2b8",authDomain:"yati-party-palace.firebaseapp.com",projectId:"yati-party-palace",storageBucket:"yati-party-palace.firebasestorage.app",messagingSenderId:"358481069527",appId:"1:358481069527:web:967fa755fc551a56683792"};
 const app=initializeApp(firebaseConfig); const db=getFirestore(app);
-window.show=(id)=>{['home','book','admin'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');load();};
-window.adminLogin=()=>{let p=prompt("Admin PIN:"); if(p=="1080"){show('admin')}else alert("Galat PIN!")};
-window.saveBooking=async()=>{let t=+document.getElementById('total').value||0,a=+document.getElementById('advance').value||0; await addDoc(collection(db,"bookings"),{naam:naam.value,phone:phone.value,hall:hall.value,total:t,advance:a,baki:t-a,date:date.value}); document.getElementById('msg').innerText="Booking Save Bho! Baki: Rs."+(t-a); load();};
-window.saveKharcha=async()=>{await addDoc(collection(db,"kharcha"),{item:kitem.value,rs:+krs.value||0}); load();};
+window.show=(id)=>{['dash','room','rest','stock','admin'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');load();};
+window.unlock=()=>{if(pin.value=="1080"){adminContent.classList.remove('hidden');adminBox.classList.add('hidden');load()}else alert("Galat PIN")};
+window.saveParty=async()=>{let t=+ptotal.value||0,a=+padv.value||0;await addDoc(collection(db,"bookings"),{naam:pnaam.value,phone:pphone.value,hall:phall.value,total:t,advance:a,baki:t-a,date:pdate.value,type:"party"});alert("Party Booking Save! Baki Rs."+(t-a));load()};
+window.addRoom=async()=>{await addDoc(collection(db,"rooms"),{name:rname.value,price:+rprice.value||0,status:"Khali",guest:""});load()};
+window.addMenu=async()=>{await addDoc(collection(db,"menu"),{name:mname.value,price:+mprice.value||0});load()};
+window.addStock=async()=>{await addDoc(collection(db,"stock"),{name:sname.value,qty:+sqty.value||0,price:+sprice.value||0});load()};
+window.addStaff=async()=>{await addDoc(collection(db,"staff"),{name:stname.value,salary:+stsal.value||0});load()};
+window.saveKharcha=async()=>{await addDoc(collection(db,"kharcha"),{item:kitem.value,rs:+krs.value||0});load()};
+window.checkin=async(id,name,price)=>{let g=prompt("Guest Naam:");let d=prompt("Kati Raat?","1");if(!g)return;await updateDoc(doc(db,"rooms",id),{status:"Full",guest:g});await addDoc(collection(db,"roombook"),{room:name,guest:g,nights:+d||1,price:price,total:price*(+d||1),date:new Date().toLocaleDateString()});load()};
+window.checkout=async(id,name,price)=>{await updateDoc(doc(db,"rooms",id),{status:"Khali",guest:""});alert(name+" Check-out Bho!");load()};
+window.orderItem=async(name,price)=>{await addDoc(collection(db,"orders"),{table:tableSel.value,item:name,price:price,status:"Pending"});load()};
+window.billTable=async()=>{let os=await getDocs(collection(db,"orders"));let tot=0,html="";os.forEach(d=>{let o=d.data();if(o.table==tableSel.value&&o.status=="Pending"){tot+=o.price;html+=o.item+" - Rs."+o.price+"<br>"}});let disc=+disc.value||0;let final=tot-disc;document.getElementById('billOut').innerHTML=`<div class="card"><h3>Yati Party Palace - BILL</h3>${html}<p>Total: ${tot}<br>Discount: ${disc}<br><b>Pay: Rs.${final}</b></p><button class="btn" onclick="payBill()">Payment Liyo</button></div>`;window._billTotal=final;window._billTable=tableSel.value};
+window.payBill=async()=>{let os=await getDocs(collection(db,"orders"));for(let d of os.docs){let o=d.data();if(o.table==window._billTable&&o.status=="Pending")await updateDoc(doc(db,"orders",d.id),{status:"Paid"}) }await addDoc(collection(db,"sales"),{table:window._billTable,total:window._billTotal,date:new Date().toLocaleDateString()});alert("Payment Liyo! Rs."+window._billTotal);load()};
+window.del=async(c,id)=>{await deleteDoc(doc(db,c,id));load()};
+window.stockUse=async(id,qty)=>{let q=prompt("Kati use garne?","1");await updateDoc(doc(db,"stock",id),{qty:qty-(+q||1)});load()};
 async function load(){
- let halls=[["Wedding Hall","500 Jana","Rs. 15000"],["Birthday Party","200 Jana","Rs. 8000"],["Meeting Hall","100 Jana","Rs. 5000"],["Pasni / Bratabandha","300 Jana","Rs. 10000"]];
- document.getElementById('halls').innerHTML=halls.map(h=>`<div class="card"><b>${h[0]}</b><br>${h[1]} | ${h[2]}</div>`).join('');
- let bs=await getDocs(collection(db,"bookings")); let tb=0,ta=0,html="";
- bs.forEach(d=>{let b=d.data();tb+=b.total;ta+=b.advance; html+=`<div class="card"><b>${b.naam}</b> - ${b.hall}<br>Total:${b.total} | Advance:${b.advance} | <b>Baki:${b.baki}</b> | ${b.phone} | ${b.date||''} <button onclick="delB('${d.id}')">Delete</button></div>`});
- document.getElementById('bookings').innerHTML=html||"Kei chaina";
- let ks=await getDocs(collection(db,"kharcha")); let tk=0,html2="";
- ks.forEach(d=>{let k=d.data();tk+=k.rs; html2+=`<div>${k.item} - Rs.${k.rs} <button onclick="delK('${d.id}')">Delete</button></div>`});
- document.getElementById('kharchas').innerHTML=html2;
- document.getElementById('report').innerHTML=`<p>Total Booking: Rs.${tb}</p><p class="green">Advance Aayo: Rs.${ta}</p><p class="orange">Baki Uthna: Rs.${tb-ta}</p><p class="red">Total Kharcha: Rs.${tk}</p><h3>Profit: Rs.${ta-tk}</h3>`;
+ let rooms=await getDocs(collection(db,"rooms"));let rHtml="";if(rooms.empty){for(let i=1;i<=10;i++)await addDoc(collection(db,"rooms"),{name:"Room "+i,price:1500,status:"Khali",guest:""});rooms=await getDocs(collection(db,"rooms"))}
+ rooms.forEach(d=>{let r=d.data();rHtml+=`<div class="box"><b>${r.name}</b><br>Rs.${r.price}/raat<br><span class="${r.status=="Khali"?"green":"red"}">${r.status} ${r.guest||""}</span><br>${r.status=="Khali"?`<button class="btn small" onclick="checkin('${d.id}','${r.name}',${r.price})">Check-in</button>`:`<button class="btn small" onclick="checkout('${d.id}','${r.name}',${r.price})">Check-out</button>`}<button class="btn small" onclick="del('rooms','${d.id}')">Delete</button></div>`});roomList.innerHTML=rHtml;
+ let menus=await getDocs(collection(db,"menu"));let mHtml="",maHtml="";if(menus.empty){let def=[["Chicken Momo",150],["Veg Momo",100],["Chowmein",180],["Thakali Khana",350],["Chicken Curry",300],["Beer",400],["Tea",30],["Coffee",80]];for(let x of def)await addDoc(collection(db,"menu"),{name:x[0],price:x[1]});menus=await getDocs(collection(db,"menu"))}
+ menus.forEach(d=>{let m=d.data();mHtml+=`<div class="box flex"><span>${m.name} - Rs.${m.price}</span><button class="btn small" onclick="orderItem('${m.name}',${m.price})">+ Order</button></div>`;maHtml+=`<div>${m.name} - ${m.price} <button onclick="del('menu','${d.id}')">Delete</button></div>`});menuList.innerHTML=mHtml;menuAdmin.innerHTML=maHtml;
+ let stocks=await getDocs(collection(db,"stock"));let sHtml="";stocks.forEach(d=>{let s=d.data();sHtml+=`<div class="box ${s.qty<5?"red":""}">${s.name} - Qty: ${s.qty} - Rs.${s.price} ${s.qty<5?"⚠️ SAKINA LAGYO!":""} <button class="btn small" onclick="stockUse('${d.id}',${s.qty})">Use -</button> <button onclick="del('stock','${d.id}')">Delete</button></div>`});stockList.innerHTML=sHtml||"Stock chaina";
+ let orders=await getDocs(collection(db,"orders"));let oHtml="";orders.forEach(d=>{let o=d.data();if(o.table==tableSel.value&&o.status=="Pending")oHtml+=`${o.item} - Rs.${o.price}<br>`});orderList.innerHTML=oHtml||"Order chaina";
+ let parties=await getDocs(collection(db,"bookings"));let pHtml="",totP=0,advP=0;parties.forEach(d=>{let b=d.data();totP+=b.total;advP+=b.advance;pHtml+=`<div>${b.naam} - ${b.hall} - Total ${b.total} / Baki ${b.baki} <button onclick="del('bookings','${d.id}')">Del</button></div>`});partyList.innerHTML=pHtml;
+ let sales=await getDocs(collection(db,"sales"));let totS=0;sales.forEach(d=>totS+=d.data().total);
+ let kh=await getDocs(collection(db,"kharcha"));let totK=0,kHtml="";kh.forEach(d=>{totK+=d.data().rs;kHtml+=`<div>${d.data().item} - Rs.${d.data().rs} <button onclick="del('kharcha','${d.id}')">Del</button></div>`});kharchaList.innerHTML=kHtml;
+ let staff=await getDocs(collection(db,"staff"));let s2="",totSal=0;staff.forEach(d=>{totSal+=d.data().salary;s2+=`<div>${d.data().name} - Rs.${d.data().salary} <button onclick="del('staff','${d.id}')">Del</button></div>`});staffList.innerHTML=s2;
+ let rb=await getDocs(collection(db,"roombook"));let totR=0;rb.forEach(d=>totR+=d.data().total);
+ dashData.innerHTML=`<p>🍽️ Restaurant Sale: Rs.${totS}</p><p>🏨 Room Sale: Rs.${totR}</p><p>🎉 Party Booking: Rs.${totP} (Advance Aayo: ${advP})</p><p class="red">Kharcha: Rs.${totK} + Staff: Rs.${totSal}</p><h3 class="green">Profit: Rs.${totS+totR+advP-totK-totSal}</h3>`;
+ report.innerHTML=dashData.innerHTML;
+ let all="";sales.forEach(d=>all+=`Sale ${d.data().table} - ${d.data().total}<br>`);rb.forEach(d=>all+=`Room ${d.data().room} - ${d.data().guest} - ${d.data().total}<br>`);allData.innerHTML=all;
 }
-window.delB=async(id)=>{await deleteDoc(doc(db,"bookings",id));load()};
-window.delK=async(id)=>{await deleteDoc(doc(db,"kharcha",id));load()};
 load();
 </script></body></html>
